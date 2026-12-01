@@ -43,7 +43,8 @@ const NET_TYPE_CODES = new Set(['ADD', 'USE']);
 
 // Trading FLAKE for a shop voucher cashes earnings out, so it is not spending against the net.
 // Shops name them 상품권 (GS25), 금액권 (메가커피 모바일 금액권) or 교환권 (a gifticon for one item).
-const VOUCHER_KEYWORDS = ['상품권', '금액권', '교환권'];
+// 네이버페이 points come as "플레이크 샵 네이버페이 포인트 1만원 교환", which none of those match (seen 2026-12-01).
+const VOUCHER_KEYWORDS = ['상품권', '금액권', '교환권', '네이버페이'];
 
 function isVoucherExchange(row) {
     if (row.service_name !== 'SHOP_PRODUCT') return false;
