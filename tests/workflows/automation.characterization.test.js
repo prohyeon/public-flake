@@ -33,7 +33,7 @@ const DONE_TITLE = '[SG_DONE] 전체 자동화 완료 | STOVE';
 const DONE_WORLD = Object.freeze({
     missions: 'done',
     rouletteUsed: 30, rouletteExtraReceived: [10, 20, 30], dailyShopClaimed: true, majakClaimed: true,
-    attendanceTrigger: 'never'
+    playEvent: 'claimed', attendanceTrigger: 'never'
 });
 const MONTHLY_RECORD_KEY = `stove-monthly-attendance-v1:${USER_ID}`;
 
@@ -91,6 +91,8 @@ function expectedSummaryLogs({ earnings }) {
         `[${level(earnings.dailyShop)}]   데일리 보상: ${earnings.dailyShop} FLAKE`,
         `[${level(earnings.dailyAccumulated)}]   데일리 누적 보상: ${earnings.dailyAccumulated} FLAKE`,
         `[${level(earnings.majak)}]   마작 리워드: ${earnings.majak} FLAKE`,
+        // state.earnings.playEvent exists only after a play-event claim, the same runs that print this line.
+        ...(earnings.playEvent === undefined ? [] : [`[${level(earnings.playEvent)}]   그랜드체이스: ${earnings.playEvent} FLAKE`]),
         '[info] ───────────────────────────────────────',
         `[${total >= 0 ? 'success' : 'warning'}]   총 순수익: ${sign}${total} FLAKE`,
         '[info] ═══════════════════════════════════════'
@@ -305,8 +307,13 @@ test('runAutomation fresh day: every task runs once, no repair, done signal, sou
         roulette: 150, rouletteExtra: 1000, dailyShop: 10, majak: 20,
         // Single-visit rewards (missions 1001/1002, 20 FLAKE) are counted on their own line.
         dailyMissions: 0, visitMissions: 20, contentMissions: 20, weeklyMissions: 100, bannerMissions: 15,
-        attendanceMissions: 30, surveyMissions: 5, prizeEntry: -200, dailyAccumulated: 100
+        attendanceMissions: 30, surveyMissions: 5, prizeEntry: -200, dailyAccumulated: 100,
+        // Grand Chase day 1 coupon (no FLAKE) and day 2 1,000 FLAKE.
+        playEvent: 1000
     });
+    assert.deepEqual(world.audit.playEventClaims, [52, 53]);
+    assert.ok(h.logs().includes('[success] 그랜드체이스 1일차: 쿠폰 수령'));
+    assert.ok(h.logs().includes('[success] 그랜드체이스 2일차: 1,000 F 수령'));
     // Weekly/attendance/survey claims run concurrently, so compare the claimed set, not its order.
     assert.deepEqual([...world.audit.missionClaims].sort((a, b) => a - b),
         [PRIZE_MISSION_NO, 1001, 1002, 2001, 3001, 4001, 5001, 6002]);
@@ -326,7 +333,7 @@ test('runAutomation fresh day: every task runs once, no repair, done signal, sou
         '[info] 소요 시간 · 총 0.0초',
         '[info]   준비: 초기 스냅샷 0.0초 · 월간 출석 기록 0.0초',
         '[info]   그룹: setup 0.0초 · visits 0.0초 · missionClaims 0.0초 · flakeSpending 0.0초 · followups 0.0초',
-        '[info]   마무리: 최종 스냅샷 0.0초 · 사전등록 0.0초 · 상태 업데이트 0.0초',
+        '[info]   마무리: 최종 스냅샷 0.0초 · 그랜드체이스 0.0초 · 사전등록 0.0초 · 상태 업데이트 0.0초',
         '[info]   초기 스냅샷 세부: missionComponents 0.0초 → missions 0.0초 · roulette 0.0초 · rouletteExtra 0.0초 · shop 0.0초',
         '[info]   최종 스냅샷 세부: missionComponents 0.0초 → missions 0.0초 · roulette 0.0초 · rouletteExtra 0.0초 · shop 0.0초'
     ]);

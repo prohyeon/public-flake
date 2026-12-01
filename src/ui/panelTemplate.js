@@ -317,6 +317,10 @@ export function panelMarkup() {
                         <span class="stove-status-label">마작 리워드</span>
                         <span class="stove-status-value" id="stove-status-majak">-</span>
                     </div>
+                    <div class="stove-status-item">
+                        <span class="stove-status-label">${CONFIG.playEvent.name}</span>
+                        <span class="stove-status-value" id="stove-status-play-event">-</span>
+                    </div>
                 </div>
                 <div class="stove-status-group">
                     <div class="stove-status-group-title">플레이크</div>

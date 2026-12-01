@@ -8,6 +8,7 @@
       "stove-status-roulette": "<span class=\"stove-status-value\" id=\"stove-status-roulette\"><span style=\"color: #3b82f6\">확인 중...</span></span>",
       "stove-status-daily": "<span class=\"stove-status-value\" id=\"stove-status-daily\"><span style=\"color: #3b82f6\">확인 중...</span></span>",
       "stove-status-majak": "<span class=\"stove-status-value\" id=\"stove-status-majak\"><span style=\"color: #3b82f6\">확인 중...</span></span>",
+      "stove-status-play-event": "<span class=\"stove-status-value\" id=\"stove-status-play-event\"><span style=\"color: #3b82f6\">확인 중...</span></span>",
       "stove-status-survey": "<span class=\"stove-status-value\" id=\"stove-status-survey\"><span style=\"color: #3b82f6\">확인 중...</span></span>",
       "stove-status-total-flake": "<span class=\"stove-status-value\" id=\"stove-status-total-flake\"><span style=\"color: #3b82f6\">확인 중...</span></span>",
       "stove-status-monthly-flake": "<span class=\"stove-status-value\" id=\"stove-status-monthly-flake\"><span style=\"color: #3b82f6\">확인 중...</span></span>",
@@ -28,6 +29,26 @@
     }
   },
   "requests": [
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/202610/services/GM-2909-69EF0A7A_IND",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
+    },
     {
       "method": "GET",
       "url": "https://api.onstove.com/dailyshop/v1.0/202610/services/RIICHICITY_IND",
@@ -65,6 +86,26 @@
         "Referer": "https://event.onstove.com/"
       },
       "body": null
+    },
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/services/family-links",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
     },
     {
       "method": "GET",
@@ -349,6 +390,7 @@
       "stove-status-roulette": "<span class=\"stove-status-value\" id=\"stove-status-roulette\"><span style=\"color: #10b981\">0/30 (30회 남음)</span></span>",
       "stove-status-daily": "<span class=\"stove-status-value\" id=\"stove-status-daily\"><span style=\"color: #f59e0b\">보상 미수령</span></span>",
       "stove-status-majak": "<span class=\"stove-status-value\" id=\"stove-status-majak\"><span style=\"color: #f59e0b\">보상 미수령</span></span>",
+      "stove-status-play-event": "<span class=\"stove-status-value\" id=\"stove-status-play-event\"><span style=\"color: #f59e0b\">1일 · 미수령 1</span></span>",
       "stove-status-survey": "<span class=\"stove-status-value\" id=\"stove-status-survey\"><span style=\"color: #f59e0b\">투표 가능 1개</span></span>",
       "stove-status-total-flake": "<span class=\"stove-status-value\" id=\"stove-status-total-flake\"><span style=\"color: #10b981\">150,000 F</span></span>",
       "stove-status-monthly-flake": "<span class=\"stove-status-value\" id=\"stove-status-monthly-flake\"><span style=\"color: #10b981\">+12,345 F</span></span>",

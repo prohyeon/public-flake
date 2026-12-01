@@ -40,6 +40,26 @@
     },
     {
       "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/services/family-links",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
+    },
+    {
+      "method": "GET",
       "url": "https://api.onstove.com/emsbackapi/v3.0/events?service_id1=STOVE_WEB&service_id2=FLAKE_WEB",
       "headers": {
         "Authorization": "Bearer test-suat",
@@ -196,6 +216,7 @@
       "stove-status-roulette": "<span class=\"stove-status-value\" id=\"stove-status-roulette\"><span style=\"color: #ef4444\">확인 실패</span></span>",
       "stove-status-daily": "<span class=\"stove-status-value\" id=\"stove-status-daily\"><span style=\"color: #ef4444\">확인 실패</span></span>",
       "stove-status-majak": "<span class=\"stove-status-value\" id=\"stove-status-majak\"><span style=\"color: #ef4444\">확인 실패</span></span>",
+      "stove-status-play-event": "<span class=\"stove-status-value\" id=\"stove-status-play-event\"><span style=\"color: #ef4444\">확인 실패</span></span>",
       "stove-status-survey": "<span class=\"stove-status-value\" id=\"stove-status-survey\"><span style=\"color: #6b7280\">비활성화</span></span>",
       "stove-status-total-flake": "<span class=\"stove-status-value\" id=\"stove-status-total-flake\"><span style=\"color: #10b981\">0 F</span></span>",
       "stove-status-monthly-flake": "<span class=\"stove-status-value\" id=\"stove-status-monthly-flake\"><span style=\"color: #10b981\">+0 F</span></span>",

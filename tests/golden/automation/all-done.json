@@ -2,6 +2,46 @@
   "requests": [
     {
       "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/202610/services/GM-2909-69EF0A7A_IND",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
+    },
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/202610/services/GM-2909-69EF0A7A_IND",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
+    },
+    {
+      "method": "GET",
       "url": "https://api.onstove.com/dailyshop/v1.0/202610/services/RIICHICITY_IND",
       "headers": {
         "Authorization": "Bearer test-suat",
@@ -151,6 +191,46 @@
         "Referer": "https://event.onstove.com/"
       },
       "body": null
+    },
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/services/family-links",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
+    },
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/services/family-links",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
     },
     {
       "method": "GET",
@@ -820,7 +900,7 @@
     "[info]   데일리 보상: 0 FLAKE",
     "[info]   룰렛 EXTRA: 0 FLAKE",
     "[info]   리워드샵 페이지 방문 중...",
-    "[info]   마무리: 최종 스냅샷 0.0초 · 사전등록 0.0초 · 상태 업데이트 0.0초",
+    "[info]   마무리: 최종 스냅샷 0.0초 · 그랜드체이스 0.0초 · 사전등록 0.0초 · 상태 업데이트 0.0초",
     "[info]   마작 리워드: 0 FLAKE",
     "[info]   방문 미션: 0 FLAKE",
     "[info]   배너 미션: 0 FLAKE",
@@ -838,6 +918,7 @@
     "[info] ═══════════════════════════════════════",
     "[info] ═══════════════════════════════════════",
     "[info] ═══════════════════════════════════════",
+    "[info] 그랜드체이스: 받을 보상 없음 (2일 · 플레이 기록은 최대 5분 뒤 반영)",
     "[info] 그룹 시작: followups",
     "[info] 그룹 시작: missionClaims",
     "[info] 그룹 시작: setup",

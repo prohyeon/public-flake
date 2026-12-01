@@ -53,6 +53,9 @@ export const CONFIG = {
         targetGiftName: '스토브 5,000 포인트',
         flakeCost: 500
     },
+    // 누적 플레이 출석 교환 상점. key는 family-links의 service_id, gameId는 상점 조회 주소에 쓴다.
+    // 행사가 family-links에서 빠지면 조회·수령 모두 하지 않는다.
+    playEvent: { key: 'grandchaseclassic', gameId: 'GM-2909-69EF0A7A_IND', name: '그랜드체이스' },
     preRegistration: {
         enabled: true,
         // month(KST YYYYMM)에만, endDate(KST, 당일부터 중지) 전까지만 요청한다. 새 사전등록은 여기에 추가한다.

@@ -2,7 +2,7 @@
   "requests": [
     {
       "method": "GET",
-      "url": "https://api.onstove.com/dailyshop/v1.0/202610/services/RIICHICITY_IND",
+      "url": "https://api.onstove.com/dailyshop/v1.0/202610/services/GM-2909-69EF0A7A_IND",
       "headers": {
         "Authorization": "Bearer test-suat",
         "caller-id": "event-hub",
@@ -17,7 +17,108 @@
         "Origin": "https://event.onstove.com",
         "Referer": "https://event.onstove.com/"
       },
-      "body": null
+      "body": null,
+      "timeout": 15000
+    },
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/202610/services/GM-2909-69EF0A7A_IND",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
+    },
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/202610/services/GM-2909-69EF0A7A_IND",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
+    },
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/202610/services/GM-2909-69EF0A7A_IND",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
+    },
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/202610/services/GM-2909-69EF0A7A_IND",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
+    },
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/202610/services/GM-2909-69EF0A7A_IND",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
     },
     {
       "method": "GET",
@@ -154,7 +255,7 @@
     },
     {
       "method": "GET",
-      "url": "https://api.onstove.com/dailyshop/v1.0/202610/services/STOVEINDIE",
+      "url": "https://api.onstove.com/dailyshop/v1.0/202610/services/RIICHICITY_IND",
       "headers": {
         "Authorization": "Bearer test-suat",
         "caller-id": "event-hub",
@@ -322,6 +423,145 @@
         "Referer": "https://event.onstove.com/"
       },
       "body": null
+    },
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/202610/services/STOVEINDIE",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null
+    },
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/services/family-links",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
+    },
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/services/family-links",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
+    },
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/services/family-links",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
+    },
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/services/family-links",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
+    },
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/services/family-links",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
+    },
+    {
+      "method": "GET",
+      "url": "https://api.onstove.com/dailyshop/v1.0/services/family-links",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/"
+      },
+      "body": null,
+      "timeout": 15000
     },
     {
       "method": "GET",
@@ -1768,6 +2008,52 @@
     },
     {
       "method": "POST",
+      "url": "https://api.onstove.com/dailyshop/v1.0/attendances/accumulate-play/coupon?item_no=52",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "item_no": 52
+      },
+      "timeout": 15000
+    },
+    {
+      "method": "POST",
+      "url": "https://api.onstove.com/dailyshop/v1.0/attendances/accumulate-play/flake?item_no=53",
+      "headers": {
+        "Authorization": "Bearer test-suat",
+        "caller-id": "event-hub",
+        "caller-detail": "test-uuid",
+        "X-Client-Lang": "ko",
+        "X-Timezone": "Asia/Seoul",
+        "X-Utc-Offset": "540",
+        "X-Nation": "KR",
+        "X-Lang": "ko",
+        "X-Device-Type": "pc",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://event.onstove.com",
+        "Referer": "https://event.onstove.com/",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "item_no": 53
+      },
+      "timeout": 15000
+    },
+    {
+      "method": "POST",
       "url": "https://api.onstove.com/dailyshop/v1.0/attendances/accumulate/coupon?item_no=911",
       "headers": {
         "Authorization": "Bearer test-suat",
@@ -2250,7 +2536,7 @@
     "[info]   데일리 누적 보상: 0 FLAKE",
     "[info]   데일리 미션: 0 FLAKE",
     "[info]   리워드샵 페이지 방문 중...",
-    "[info]   마무리: 최종 스냅샷 0.0초 · 복구 0.0초 · 사전등록 0.0초 · 상태 업데이트 0.0초",
+    "[info]   마무리: 최종 스냅샷 0.0초 · 복구 0.0초 · 그랜드체이스 0.0초 · 사전등록 0.0초 · 상태 업데이트 0.0초",
     "[info]   선택: \"최고예요\" (70%)",
     "[info]   스토브 메인 페이지 방문 중...",
     "[info]   위클리 미션: 0 FLAKE",
@@ -2352,6 +2638,7 @@
     "[success]   \"이번 주 인디 게임 소식 읽고 플레이크 받기...\" 탭 열림",
     "[success]   \"이번 주 인디 게임 소식 읽고 플레이크 받기...\": +20 FLAKE",
     "[success]   경품 응모 완료! (응모 번호: 1)",
+    "[success]   그랜드체이스: 1000 FLAKE",
     "[success]   데일리 보상: 10 FLAKE",
     "[success]   룰렛 EXTRA: 1000 FLAKE",
     "[success]   마작 리워드: 20 FLAKE",
@@ -2359,7 +2646,7 @@
     "[success]   방문 미션: 20 FLAKE",
     "[success]   배너 미션: 15 FLAKE",
     "[success]   설문조사: 5 FLAKE",
-    "[success]   총 순수익: +820 FLAKE",
+    "[success]   총 순수익: +1820 FLAKE",
     "[success]   총 실행: 2회 성공",
     "[success]   총 획득: 100 FLAKE",
     "[success]   출석 미션: 30 FLAKE",
@@ -2371,6 +2658,8 @@
     "[success] [SINGLE 미션] 총 참여: 0개, 즉시 완료: 1개, 스킵: 0개, 보상: 10 FLAKE",
     "[success] [SINGLE 미션] 총 참여: 0개, 즉시 완료: 1개, 스킵: 0개, 보상: 10 FLAKE",
     "[success] 경품 응모 처리 완료!",
+    "[success] 그랜드체이스 1일차: 쿠폰 수령",
+    "[success] 그랜드체이스 2일차: 1,000 F 수령",
     "[success] 그룹 완료: flakeSpending (3/3) · 0.0초 (rouletteDraws 0.0초 · rouletteExtra 0.0초 · prizeEntry 0.0초)",
     "[success] 그룹 완료: followups (3/3) · 0.0초 (dailyShop 0.0초 · dailyAccumulatedShop 0.0초 · majakShop 0.0초)",
     "[success] 그룹 완료: missionClaims (3/3) · 0.0초 (weeklyMissions 0.0초 · attendanceMissions 0.0초 · surveyMissions 0.0초)",
@@ -2469,7 +2758,8 @@
       "attendanceMissions": 30,
       "surveyMissions": 5,
       "prizeEntry": -200,
-      "dailyAccumulated": 0
+      "dailyAccumulated": 0,
+      "playEvent": 1000
     },
     "missionComponents": {
       "daily": 226,

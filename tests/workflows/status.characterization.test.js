@@ -11,7 +11,7 @@ import { assertGolden } from '../helpers/golden.js';
 import {
     API, DAY, NOW, COMPONENTS, STATUS_PANEL_BODY, URLS, panelSnapshot,
     componentPageBody, loadedComponents, mission, componentBody, componentUrl, routeComponents,
-    pendingComponentBodies, doneComponentBodies, participationBody, dailyShopBody,
+    pendingComponentBodies, doneComponentBodies, participationBody, dailyShopBody, playEventBody,
     pendingWorld, routeStatusWorld, EVENTS_URL, eventsBody
 } from '../fixtures/status.js';
 import { CONFIG } from '../../src/config.js';
@@ -361,6 +361,7 @@ function doneWorld() {
         participation: participationBody(30),
         dailyShop: dailyShopBody(true),
         majakShop: dailyShopBody(true),
+        playEvent: playEventBody({ received: true }),
         balance: { code: 0, message: 'OK', value: { mileage_amount: 200000 } },
         deposit: { code: 0, message: 'OK', value: { total_deposit_amount: 50000 } }
     };
@@ -396,6 +397,7 @@ test('checkAllStatus: fresh day with everything pending renders the full dashboa
         'roulette': '0/30 (30회 남음)',
         'daily': '보상 미수령',
         'majak': '보상 미수령',
+        'play-event': '1일 · 미수령 1',
         'survey': '투표 가능 1개',
         'total-flake': '150,000 F',
         'monthly-flake': '+12,345 F',
@@ -425,6 +427,7 @@ test('checkAllStatus: everything already done (component ids preloaded, so no mi
     assert.equal(text('roulette'), '30/30 (0회 남음)');
     assert.equal(text('daily'), '전부 완료');
     assert.equal(text('majak'), '전부 완료');
+    assert.equal(text('play-event'), '1일 · 수령 완료');
     assert.equal(text('survey'), '전부 완료');
     assert.equal(text('total-flake'), '200,000 F');
     assert.deepEqual(panel.pointCashCharge, {
@@ -445,6 +448,7 @@ test('checkAllStatus: several APIs failing or malformed degrade cell by cell', a
         participation: httpError(500),
         dailyShop: { code: 9999, message: 'maintenance' },
         majakShop: rawText('<html>점검</html>'),
+        playEvent: { code: 9999, message: 'not applicable' },
         balance: httpError(500),
         deposit: { code: 1, message: 'denied' }
     });
@@ -457,6 +461,7 @@ test('checkAllStatus: several APIs failing or malformed degrade cell by cell', a
     assert.equal(text('roulette'), '확인 실패');
     assert.equal(text('daily'), '확인 실패');
     assert.equal(text('majak'), '확인 실패');
+    assert.equal(text('play-event'), '해당 없음', 'a non-zero shop code means the event does not apply');
     assert.equal(text('survey'), '확인 실패');
     // Mileage failures are swallowed as 0 and look like a real zero balance.
     assert.equal(text('total-flake'), '0 F');
@@ -478,7 +483,7 @@ test('checkAllStatus: every API down still renders, reading the mission page twi
     assert.deepEqual(writes(h), []);
     assert.equal(countCalls(h, URLS.page), 2, 'checkAllStatus and getAllDailyMissions both try to load component ids');
     const text = id => h.document.getElementById(`stove-status-${id}`).textContent;
-    for (const id of ['roulette', 'daily', 'majak']) assert.equal(text(id), '확인 실패');
+    for (const id of ['roulette', 'daily', 'majak', 'play-event']) assert.equal(text(id), '확인 실패');
     for (const id of ['daily', 'weekly', 'content', 'attendance']) assert.equal(text(`mission-${id}`), '실패');
     assert.equal(text('survey'), '비활성화', 'no survey component id is known, so the survey reads as disabled');
     assert.equal(text('total-flake'), '0 F');

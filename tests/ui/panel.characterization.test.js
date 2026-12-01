@@ -224,6 +224,7 @@ test('mount: the full panel markup (template, <style>, initializeUI effects) mat
         'stove-status-roulette',
         'stove-status-daily',
         'stove-status-majak',
+        'stove-status-play-event',
         'stove-status-total-flake',
         'stove-status-monthly-flake',
         'stove-status-monthly-net-flake',

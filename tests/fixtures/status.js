@@ -1,6 +1,7 @@
 // Fixtures for the status dashboard characterization tests (workflows/status.js, ui/status.js,
 // ui/progress.js). Response shapes follow what src reads plus captured shapes used elsewhere in
 import { DEFAULT_NOW } from '../helpers/gmHarness.js';
+import { playEventShop } from '../helpers/playEventFixture.js';
 
 export const API = 'https://api.onstove.com';
 export const DAY = 86400000;
@@ -57,6 +58,10 @@ export const STATUS_PANEL_BODY = `
                 <div class="stove-status-item">
                     <span class="stove-status-label">마작 리워드</span>
                     <span class="stove-status-value" id="stove-status-majak">-</span>
+                </div>
+                <div class="stove-status-item">
+                    <span class="stove-status-label">그랜드체이스</span>
+                    <span class="stove-status-value" id="stove-status-play-event">-</span>
                 </div>
                 <div class="stove-status-item">
                     <span class="stove-status-label">설문조사</span>
@@ -235,6 +240,20 @@ export function dailyShopBody(todayReceived, { today = true } = {}) {
 }
 
 
+export const familyLinksBody = (withEvent = true) => ({ code: 0, message: 'OK', value: [
+    { service_id: 'RIICHICITY_IND', service_name: '마작일번가', progress_month: MONTH },
+    ...(withEvent ? [{ service_id: 'grandchaseclassic', service_name: '그랜드체이스 클래식', progress_month: MONTH }] : []),
+    { service_id: 'STOVEINDIE', service_name: '스토어', progress_month: MONTH }
+] });
+
+/** Grand Chase shop moved into this month: 1 play day, day-1 coupon eligible (received if asked). */
+export function playEventBody({ received = false } = {}) {
+    const value = playEventShop();
+    value.date_info = { attend_start_dt: '2026-10-01T00:00:00', attend_end_dt: '2026-10-31T23:59:59' };
+    value.accumulated_plays.rewards[0].is_received = received;
+    return { code: 0, message: 'OK', value };
+}
+
 export const balanceBody = amount => ({ code: 0, message: 'OK', value: { mileage_amount: amount } });
 export const depositBody = amount => ({ code: 0, message: 'OK', value: { total_deposit_amount: amount } });
 export const historyBody = rows => ({ code: 0, message: 'OK', value: rows });
@@ -246,6 +265,8 @@ export const URLS = Object.freeze({
     participation: /^https:\/\/api\.onstove\.com\/emsbackapi\/v3\.0\/participationCnt\?sub_event_no=\d+$/,
     dailyShop: `${API}/dailyshop/v1.0/${MONTH}/services/STOVEINDIE`,
     majakShop: `${API}/dailyshop/v1.0/${MONTH}/services/RIICHICITY_IND`,
+    familyLinks: `${API}/dailyshop/v1.0/services/family-links`,
+    playEvent: `${API}/dailyshop/v1.0/${MONTH}/services/GM-2909-69EF0A7A_IND`,
     balance: `${API}/mileage/v1.0/balance?client_id=M_STOVE_COMMUNITY&use_rule_id=ML_STOVE_COMMUNITY_MILE_PLAY`,
     deposit: /^https:\/\/api\.onstove\.com\/mileage\/v2\.0\/master\/deposit\/total\?/,
     history: /^https:\/\/api\.onstove\.com\/mileage\/v1\.0\/master\/myinfo\?/,
@@ -260,6 +281,8 @@ export function pendingWorld() {
         participation: participationBody(0),
         dailyShop: dailyShopBody(false),
         majakShop: dailyShopBody(false),
+        familyLinks: familyLinksBody(),
+        playEvent: playEventBody(),
         balance: balanceBody(150000),
         deposit: depositBody(12345),
         history: historyBody([

@@ -1,3 +1,21 @@
+const span = (color, text) => `<span style="color: ${color}">${text}</span>`;
+
+/** One status-line cell for the accumulated-play event (CONFIG.playEvent). */
+export function playEventStatusHTML(status) {
+    if (status.loading) return span('#3b82f6', '확인 중...');
+    if (!status.success) return span('#ef4444', '확인 실패');
+    if (status.notAvailable) return span('#6b7280', '-');
+    if (status.notEligible) return span('#9ca3af', '해당 없음');
+    if (status.finished) return span('#10b981', '전부 완료');
+    if (status.ended) return span('#9ca3af', '행사 종료');
+    if (status.notStarted) return span('#9ca3af', '시작 전');
+    if (!status.exchangeCondition) return span('#9ca3af', '해당 없음');
+    const days = status.totalPlayDays;
+    if (status.claimable?.length) return span('#f59e0b', `${days}일 · 미수령 ${status.claimable.length}`);
+    if (days === 0) return span('#9ca3af', '플레이 기록 없음');
+    return span('#10b981', `${days}일 · 수령 완료`);
+}
+
 export function updateStatusUI(statusData) {
     if (statusData.dailyMission) {
         if (statusData.dailyMission.loading) {
@@ -135,6 +153,11 @@ export function updateStatusUI(statusData) {
         } else {
             majakShopEl.innerHTML = '<span style="color: #ef4444">확인 실패</span>';
         }
+    }
+
+    const playEventEl = document.getElementById('stove-status-play-event');
+    if (playEventEl && statusData.playEvent) {
+        playEventEl.innerHTML = playEventStatusHTML(statusData.playEvent);
     }
 
     const surveyEl = document.getElementById('stove-status-survey');

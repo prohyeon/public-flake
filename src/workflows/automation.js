@@ -1,3 +1,4 @@
+import { collectPlayEventRewards } from './playEvent.js';
 import { runPreRegistrations } from './preRegistration.js';
 import { CONFIG } from '../config.js';
 import { state, resetRunProgress } from '../state.js';
@@ -442,6 +443,10 @@ export async function runAutomation() {
         }
         saveMonthlyAttendanceRecord(monthlyAttendanceContext, beforeSnapshot, afterSnapshot, diff);
 
+        const endPlayEvent = timing.start('마무리', CONFIG.playEvent.name);
+        const playEventResult = await collectPlayEventRewards(headers);
+        endPlayEvent();
+        if (playEventResult.attempted) changedAfterSnapshot = true;
         const endPreRegistration = timing.start('마무리', '사전등록');
         const preRegistrationResult = await runPreRegistrations(headers);
         endPreRegistration();
@@ -465,6 +470,7 @@ export async function runAutomation() {
             (state.earnings.attendanceMissions || 0) +
             (state.earnings.surveyMissions || 0) +
             (state.earnings.prizeEntry || 0) +
+            (state.earnings.playEvent || 0) +
             (dailyAccumulatedFlake || 0);
 
         if (isNaN(totalEarnings)) {
@@ -495,6 +501,9 @@ export async function runAutomation() {
         log(`  💝 데일리 보상: ${state.earnings.dailyShop} FLAKE`, state.earnings.dailyShop > 0 ? 'success' : 'info');
         log(`  🎁 데일리 누적 보상: ${dailyAccumulatedFlake} FLAKE`, dailyAccumulatedFlake > 0 ? 'success' : 'info');
         log(`  🀄 마작 리워드: ${state.earnings.majak} FLAKE`, state.earnings.majak > 0 ? 'success' : 'info');
+        if (playEventResult.attempted) {
+            log(`  🎮 ${CONFIG.playEvent.name}: ${state.earnings.playEvent || 0} FLAKE`, state.earnings.playEvent > 0 ? 'success' : 'info');
+        }
         log('───────────────────────────────────────', 'info');
         log(`  📊 총 순수익: ${profitSign}${totalEarnings} FLAKE`, totalEarnings >= 0 ? 'success' : 'warning');
         log('═══════════════════════════════════════', 'info');

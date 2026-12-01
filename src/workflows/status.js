@@ -1,4 +1,5 @@
 import { CONFIG } from '../config.js';
+import { checkPlayEvent } from './playEvent.js';
 import { state } from '../state.js';
 import { extractHeaders } from '../utils/auth.js';
 import { getTodayString } from '../utils/time.js';
@@ -12,7 +13,7 @@ import { log } from '../ui/logger.js';
 import { updateStatusUI } from '../ui/status.js';
 import { updatePointCashChargeButtonAvailability } from '../ui/pointCashCharge.js';
 
-const STATUS_KEYS = ['dailyMission', 'roulette', 'dailyShop', 'majakShop', 'survey'];
+const STATUS_KEYS = ['dailyMission', 'roulette', 'dailyShop', 'majakShop', 'playEvent', 'survey'];
 const BALANCE_KEYS = ['totalFlake', 'monthlyFlake', 'monthlyNetFlake'];
 
 function services(deps = {}) {
@@ -197,11 +198,12 @@ export async function checkAllStatus() {
             await getMissionComponentIds(headers);
         }
 
-        const [dailyMissionStatus, rouletteStatus, dailyShopStatus, majakShopStatus, surveyStatus, totalFlake, monthlyFlake, monthlyNetFlake] = await Promise.all([
+        const [dailyMissionStatus, rouletteStatus, dailyShopStatus, majakShopStatus, playEventStatus, surveyStatus, totalFlake, monthlyFlake, monthlyNetFlake] = await Promise.all([
             checkDailyMissionStatus(headers),
             checkRouletteStatus(headers),
             checkDailyShopStatus(headers),
             checkMajakShopStatus(headers),
+            checkPlayEvent(headers),
             checkSurveyStatus(headers),
             getTotalFlakeBalance(headers),
             getMonthlyFlakeTotal(headers),
@@ -213,6 +215,7 @@ export async function checkAllStatus() {
             roulette: rouletteStatus,
             dailyShop: dailyShopStatus,
             majakShop: majakShopStatus,
+            playEvent: playEventStatus,
             survey: surveyStatus,
             totalFlake,
             monthlyFlake,
