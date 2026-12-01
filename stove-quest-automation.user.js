@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STOVE Quest Automation
 // @namespace    https://profile.onstove.com/
-// @version      3.1.3
+// @version      3.2.0
 // @author       prohyeon
 // @description  STOVE 자동화 (미션, 설문 투표, 룰렛, 데일리 보상)
 // @supportURL   https://github.com/prohyeon/public-flake/issues
@@ -20,8 +20,8 @@
   'use strict';
 
   const CONFIG = {
-    version: "3.1.3",
-    lastUpdated: "2026-11-21",
+    version: "3.2.0",
+    lastUpdated: "2026-12-01",
     debug: false,
     maintenanceMode: {
       enabled: false,
@@ -74,6 +74,9 @@
       targetGiftName: "스토브 5,000 포인트",
       flakeCost: 500
     },
+    // 누적 플레이 출석 교환 상점. key는 family-links의 service_id, gameId는 상점 조회 주소에 쓴다.
+    // 행사가 family-links에서 빠지면 조회·수령 모두 하지 않는다.
+    playEvent: { key: "grandchaseclassic", gameId: "GM-2909-69EF0A7A_IND", name: "그랜드체이스" },
     preRegistration: {
       enabled: true,
       // month(KST YYYYMM)에만, endDate(KST, 당일부터 중지) 전까지만 요청한다. 새 사전등록은 여기에 추가한다.
@@ -130,10 +133,10 @@
     for (const part of String(message).split(pattern)) {
       if (!part) continue;
       if (part.startsWith(TIMING_OPEN) && part.endsWith(TIMING_CLOSE)) {
-        const span = document.createElement("span");
-        span.className = "log-timing";
-        span.textContent = displayText(part.slice(1, -1));
-        entry.appendChild(span);
+        const span2 = document.createElement("span");
+        span2.className = "log-timing";
+        span2.textContent = displayText(part.slice(1, -1));
+        entry.appendChild(span2);
       } else {
         entry.appendChild(document.createTextNode(displayText(part)));
       }
@@ -276,6 +279,253 @@
       "X-Utc-Offset": "540"
     };
   }
+  const CLAIM_ROUTES = Object.freeze({ FLAKE: "flake", IN_GAME_COUPON: "coupon" });
+  function requireOK(response) {
+    if ((response == null ? void 0 : response.code) !== 0 || !response.value) {
+      throw new Error(`${CONFIG.playEvent.name} API 확인 실패 (code=${(response == null ? void 0 : response.code) ?? "없음"})`);
+    }
+    return response.value;
+  }
+  async function getPlayEventShop(headers) {
+    var _a;
+    const eventHeaders = makeEventHubHeaders(headers);
+    const links = requireOK(await apiRequest(
+      `${CONFIG.api.baseUrl}/dailyshop/v1.0/services/family-links`,
+      "GET",
+      eventHeaders,
+      null,
+      { timeout: 15e3 }
+    ));
+    if (!Array.isArray(links)) throw new Error("행사 목록 형식 확인 실패");
+    const month = (_a = links.find((link) => link.service_id === CONFIG.playEvent.key)) == null ? void 0 : _a.progress_month;
+    if (!month) return { notAvailable: true };
+    if (!/^\d{6}$/.test(String(month))) throw new Error("행사 월 형식 확인 실패");
+    const response = await apiRequest(
+      `${CONFIG.api.baseUrl}/dailyshop/v1.0/${month}/services/${CONFIG.playEvent.gameId}`,
+      "GET",
+      eventHeaders,
+      null,
+      { timeout: 15e3 }
+    );
+    if (Number.isInteger(response == null ? void 0 : response.code) && response.code !== 0) return { notEligible: true, code: response.code };
+    return { ...requireOK(response), month: String(month) };
+  }
+  async function claimPlayEventReward(headers, reward) {
+    const route = CLAIM_ROUTES[reward == null ? void 0 : reward.item_type];
+    if (!route || !Number.isSafeInteger(reward.item_no) || reward.item_no <= 0) {
+      throw new Error(`지원하지 않는 ${CONFIG.playEvent.name} 보상`);
+    }
+    const value = requireOK(await apiRequest(
+      `${CONFIG.api.baseUrl}/dailyshop/v1.0/attendances/accumulate-play/${route}?item_no=${reward.item_no}`,
+      "POST",
+      { ...makeEventHubHeaders(headers), "Content-Type": "application/json" },
+      { item_no: reward.item_no },
+      { timeout: 15e3 }
+    ));
+    const category = value.category ?? value.event_category;
+    if (value.item_no !== reward.item_no || category !== void 0 && category !== "ACCUMULATE_PLAY") {
+      throw new Error("보상 응답 일치 확인 실패; 상태를 새로고침해 주세요");
+    }
+    return value;
+  }
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(";").shift();
+    return null;
+  }
+  function extractHeaders() {
+    const token = getCookie("SUAT");
+    const uuid = localStorage.getItem("sgs_da_uuid") || getCookie("sgs_da_uuid");
+    if (!token) throw new Error("Authorization token (SUAT) not found");
+    if (!uuid) throw new Error("UUID (sgs_da_uuid) not found");
+    return {
+      "Authorization": `Bearer ${token}`,
+      "caller-id": "storee-lounge",
+      "X-UUID": uuid,
+      "x-lang": "ko",
+      "x-nation": "KR",
+      "x-device-type": "P01",
+      "Accept": "application/json, text/plain, */*",
+      "Content-Type": "application/json",
+      "Origin": "https://lounge.onstove.com",
+      "Referer": "https://lounge.onstove.com/"
+    };
+  }
+  function createInitialState() {
+    return {
+      isRunning: false,
+      completed: {
+        roulette: false,
+        dailyShop: false,
+        majak: false,
+        dailyMissions: false,
+        contentMissions: false,
+        weeklyMissions: false,
+        bannerMissions: false,
+        attendanceMissions: false,
+        surveyMissions: false,
+        prizeEntry: false
+      },
+      earnings: {
+        roulette: 0,
+        rouletteExtra: 0,
+        dailyShop: 0,
+        majak: 0,
+        dailyMissions: 0,
+        visitMissions: 0,
+        contentMissions: 0,
+        weeklyMissions: 0,
+        bannerMissions: 0,
+        attendanceMissions: 0,
+        surveyMissions: 0,
+        prizeEntry: 0,
+        dailyAccumulated: 0
+      },
+      missionComponents: {
+        daily: null,
+        dailyComponents: [],
+        content: null,
+        weekly: null,
+        survey: null,
+        banner: null,
+        attendance: null
+      },
+      rouletteEvents: {
+        draw: null,
+        extra: null,
+        apply: null,
+        checkIn: null
+      },
+      prizeInfo: {
+        eventNo: null,
+        giftNo: null,
+        giftName: null,
+        flakeCost: null
+      },
+      pointCashCharge: {
+        availableFlake: null,
+        hasRequiredFlake: false
+      }
+    };
+  }
+  const state = createInitialState();
+  function resetRunProgress(target = state) {
+    const initial = createInitialState();
+    target.completed = initial.completed;
+    target.earnings = initial.earnings;
+  }
+  const parseKst = (date) => new Date(/(?:Z|[+-]\d{2}:\d{2})$/.test(date || "") ? date : `${date}+09:00`);
+  function normalizePlayEvent(value, now = /* @__PURE__ */ new Date()) {
+    var _a, _b;
+    if (value == null ? void 0 : value.notAvailable) return { success: true, notAvailable: true };
+    if (value == null ? void 0 : value.notEligible) return { success: true, notEligible: true, code: value.code };
+    const name = CONFIG.playEvent.name;
+    const start = parseKst((_a = value == null ? void 0 : value.date_info) == null ? void 0 : _a.attend_start_dt), end = parseKst((_b = value == null ? void 0 : value.date_info) == null ? void 0 : _b.attend_end_dt);
+    const plays = value == null ? void 0 : value.accumulated_plays;
+    if ((value == null ? void 0 : value.service_id) !== CONFIG.playEvent.gameId || value.attendance_type !== "ACCUMULATED_PLAY_SYSTEM" || !Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end < start || !Number.isSafeInteger(plays == null ? void 0 : plays.total_play_days) || plays.total_play_days < 0 || !Array.isArray(plays.rewards) || ![value.event_not_started, value.event_ended, value.exchange_condition].every((flag) => typeof flag === "boolean")) {
+      throw new Error(`${name} 상태 형식 확인 실패`);
+    }
+    const seen = /* @__PURE__ */ new Set();
+    const rewards = plays.rewards.map((reward) => {
+      if (!Number.isSafeInteger(reward.item_no) || reward.item_no <= 0 || seen.has(reward.item_no) || !Number.isSafeInteger(reward.rewardable_days) || reward.rewardable_days <= 0 || ![reward.eligible, reward.is_received, reward.sold_out].every((flag) => typeof flag === "boolean")) {
+        throw new Error(`${name} 보상 형식 확인 실패`);
+      }
+      seen.add(reward.item_no);
+      return { ...reward };
+    }).sort((a, b) => a.rewardable_days - b.rewardable_days);
+    const active = !value.event_not_started && !value.event_ended && now >= start && now <= end;
+    const claimable = rewards.filter((r) => active && value.exchange_condition && r.eligible && !r.is_received && !r.sold_out && CLAIM_ROUTES[r.item_type] && !r.has_game_character);
+    const ended = Boolean(value.event_ended || now > end);
+    return {
+      success: true,
+      month: value.month,
+      active,
+      ended,
+      notStarted: Boolean(value.event_not_started || now < start),
+      // 완료: 보상을 모두 받았다. 마지막 일차를 넘겨도 미수령 보상이 있으면 아니다.
+      finished: rewards.length > 0 && rewards.every((r) => r.is_received),
+      exchangeCondition: value.exchange_condition,
+      totalPlayDays: plays.total_play_days,
+      rewardCount: rewards.length,
+      receivedCount: rewards.filter((r) => r.is_received).length,
+      rewards,
+      claimable
+    };
+  }
+  async function checkPlayEvent(headers, deps = {}) {
+    try {
+      return normalizePlayEvent(await (deps.getShop || getPlayEventShop)(headers), deps.now || /* @__PURE__ */ new Date());
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+  function flakeAmount(reward, response) {
+    if (reward.item_type !== "FLAKE") return 0;
+    const amount = Number.isFinite(response == null ? void 0 : response.flake_amount) ? response.flake_amount : reward.flake_amount;
+    return Number.isFinite(amount) && amount > 0 ? amount : 0;
+  }
+  async function collectPlayEventRewards(headers, deps = {}) {
+    var _a;
+    const name = CONFIG.playEvent.name;
+    const check = () => checkPlayEvent(headers, deps);
+    const assertSession = () => {
+      const current = (deps.getHeaders || extractHeaders)();
+      if (current.Authorization !== headers.Authorization) throw new Error("로그인 계정이 변경되어 작업을 중단했습니다");
+    };
+    let earned = 0;
+    let attempted = false;
+    const claimed = [];
+    const failed = /* @__PURE__ */ new Map();
+    try {
+      assertSession();
+      const before = await check();
+      if (!before.success) throw new Error(before.error);
+      if (before.notAvailable || before.notEligible || before.finished || !before.active || before.claimable.length === 0) {
+        if (before.active && !before.finished && before.exchangeCondition && before.totalPlayDays > 0) {
+          log(`${name}: 받을 보상 없음 (${before.totalPlayDays}일 · 플레이 기록은 최대 5분 뒤 반영)`, "info");
+        }
+        return { success: true, skipped: true, attempted, earned, claimed, before, after: before };
+      }
+      for (const candidate of before.claimable) {
+        assertSession();
+        const fresh = await check();
+        if (!fresh.success) throw new Error(fresh.error);
+        const reward = (_a = fresh.claimable) == null ? void 0 : _a.find((r) => r.item_no === candidate.item_no);
+        if (!reward) continue;
+        assertSession();
+        attempted = true;
+        let response;
+        try {
+          response = await (deps.claim || claimPlayEventReward)(headers, reward);
+        } catch (error) {
+          failed.set(reward.item_no, `${reward.rewardable_days}일차 ${error.message}`);
+          continue;
+        }
+        const amount = flakeAmount(reward, response);
+        earned += amount;
+        claimed.push(reward.item_no);
+        state.earnings.playEvent = (state.earnings.playEvent || 0) + amount;
+        log(`${name} ${reward.rewardable_days}일차: ${reward.item_type === "FLAKE" ? `${amount.toLocaleString()} F` : "쿠폰"} 수령`, "success");
+      }
+      assertSession();
+      const after = await check();
+      if (!after.success) throw new Error(after.error);
+      const received = (id) => {
+        var _a2;
+        return ((_a2 = after.rewards.find((r) => r.item_no === id)) == null ? void 0 : _a2.is_received) === true;
+      };
+      const stillFailed = [...failed].filter(([id]) => !received(id)).map(([, message]) => message);
+      if (stillFailed.length > 0) throw new Error(`수령 실패: ${stillFailed.join(", ")}`);
+      if (claimed.some((id) => !received(id)) || after.claimable.length > 0) {
+        throw new Error("보상 반영 확인 대기 — 새로고침 후 확인해 주세요");
+      }
+      return { success: true, attempted, earned, claimed, before, after };
+    } catch (error) {
+      log(`${name}: ${error.message}`, "warning");
+      return { success: false, attempted, earned, claimed, error: error.message };
+    }
+  }
   const PRE_REGISTRATION_ALREADY_JOINED = 90605;
   async function registerPreRegistration(headers, campaign) {
     var _a;
@@ -384,93 +634,6 @@
       success: failed.length === 0,
       results,
       error: failed.map((result) => `${result.key}: ${result.error}`).join(", ") || void 0
-    };
-  }
-  function createInitialState() {
-    return {
-      isRunning: false,
-      completed: {
-        roulette: false,
-        dailyShop: false,
-        majak: false,
-        dailyMissions: false,
-        contentMissions: false,
-        weeklyMissions: false,
-        bannerMissions: false,
-        attendanceMissions: false,
-        surveyMissions: false,
-        prizeEntry: false
-      },
-      earnings: {
-        roulette: 0,
-        rouletteExtra: 0,
-        dailyShop: 0,
-        majak: 0,
-        dailyMissions: 0,
-        visitMissions: 0,
-        contentMissions: 0,
-        weeklyMissions: 0,
-        bannerMissions: 0,
-        attendanceMissions: 0,
-        surveyMissions: 0,
-        prizeEntry: 0,
-        dailyAccumulated: 0
-      },
-      missionComponents: {
-        daily: null,
-        dailyComponents: [],
-        content: null,
-        weekly: null,
-        survey: null,
-        banner: null,
-        attendance: null
-      },
-      rouletteEvents: {
-        draw: null,
-        extra: null,
-        apply: null,
-        checkIn: null
-      },
-      prizeInfo: {
-        eventNo: null,
-        giftNo: null,
-        giftName: null,
-        flakeCost: null
-      },
-      pointCashCharge: {
-        availableFlake: null,
-        hasRequiredFlake: false
-      }
-    };
-  }
-  const state = createInitialState();
-  function resetRunProgress(target = state) {
-    const initial = createInitialState();
-    target.completed = initial.completed;
-    target.earnings = initial.earnings;
-  }
-  function getCookie(name) {
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop().split(";").shift();
-    return null;
-  }
-  function extractHeaders() {
-    const token = getCookie("SUAT");
-    const uuid = localStorage.getItem("sgs_da_uuid") || getCookie("sgs_da_uuid");
-    if (!token) throw new Error("Authorization token (SUAT) not found");
-    if (!uuid) throw new Error("UUID (sgs_da_uuid) not found");
-    return {
-      "Authorization": `Bearer ${token}`,
-      "caller-id": "storee-lounge",
-      "X-UUID": uuid,
-      "x-lang": "ko",
-      "x-nation": "KR",
-      "x-device-type": "P01",
-      "Accept": "application/json, text/plain, */*",
-      "Content-Type": "application/json",
-      "Origin": "https://lounge.onstove.com",
-      "Referer": "https://lounge.onstove.com/"
     };
   }
   function playCompletionSound() {
@@ -980,7 +1143,7 @@
   const HISTORY_PAGE_SIZE = 1e3;
   const HISTORY_MAX_PAGES = 20;
   const NET_TYPE_CODES = /* @__PURE__ */ new Set(["ADD", "USE"]);
-  const VOUCHER_KEYWORDS = ["상품권", "금액권", "교환권"];
+  const VOUCHER_KEYWORDS = ["상품권", "금액권", "교환권", "네이버페이"];
   function isVoucherExchange(row) {
     if (row.service_name !== "SHOP_PRODUCT") return false;
     const descriptions = String(row.descriptions ?? "");
@@ -2025,9 +2188,9 @@
             if (result && result.code === 0) {
               const giftName = milestone.gift_name || "";
               const flakeMatch = giftName.match(/([0-9,]+)\s*플레이크/);
-              const flakeAmount = flakeMatch ? parseInt(flakeMatch[1].replace(/,/g, "")) : 0;
-              extraFlakeEarned += flakeAmount;
-              io.log(`✓ EXTRA 수령 완료: ${milestone.gift_name} (${flakeAmount} FLAKE)`, "success");
+              const flakeAmount2 = flakeMatch ? parseInt(flakeMatch[1].replace(/,/g, "")) : 0;
+              extraFlakeEarned += flakeAmount2;
+              io.log(`✓ EXTRA 수령 완료: ${milestone.gift_name} (${flakeAmount2} FLAKE)`, "success");
             } else {
               io.log(`✗ EXTRA 수령 실패 (milestone_no: ${milestone.milestone_no})`, "error");
             }
@@ -2951,6 +3114,22 @@
       return { success: false, participated: 0, completed: 0, skipped: 0, total: 0, targeted, targetMissionNos, error: error.message };
     }
   }
+  const span = (color, text) => `<span style="color: ${color}">${text}</span>`;
+  function playEventStatusHTML(status) {
+    var _a;
+    if (status.loading) return span("#3b82f6", "확인 중...");
+    if (!status.success) return span("#ef4444", "확인 실패");
+    if (status.notAvailable) return span("#6b7280", "-");
+    if (status.notEligible) return span("#9ca3af", "해당 없음");
+    if (status.finished) return span("#10b981", "전부 완료");
+    if (status.ended) return span("#9ca3af", "행사 종료");
+    if (status.notStarted) return span("#9ca3af", "시작 전");
+    if (!status.exchangeCondition) return span("#9ca3af", "해당 없음");
+    const days = status.totalPlayDays;
+    if ((_a = status.claimable) == null ? void 0 : _a.length) return span("#f59e0b", `${days}일 · 미수령 ${status.claimable.length}`);
+    if (days === 0) return span("#9ca3af", "플레이 기록 없음");
+    return span("#10b981", `${days}일 · 수령 완료`);
+  }
   function updateStatusUI(statusData) {
     var _a, _b, _c, _d;
     if (statusData.dailyMission) {
@@ -3072,6 +3251,10 @@
         majakShopEl.innerHTML = '<span style="color: #ef4444">확인 실패</span>';
       }
     }
+    const playEventEl = document.getElementById("stove-status-play-event");
+    if (playEventEl && statusData.playEvent) {
+      playEventEl.innerHTML = playEventStatusHTML(statusData.playEvent);
+    }
     const surveyEl = document.getElementById("stove-status-survey");
     if (surveyEl && statusData.survey) {
       if (statusData.survey.loading) {
@@ -3129,7 +3312,7 @@
       }
     }
   }
-  const STATUS_KEYS = ["dailyMission", "roulette", "dailyShop", "majakShop", "survey"];
+  const STATUS_KEYS = ["dailyMission", "roulette", "dailyShop", "majakShop", "playEvent", "survey"];
   const BALANCE_KEYS = ["totalFlake", "monthlyFlake", "monthlyNetFlake"];
   function services(deps = {}) {
     return {
@@ -3285,11 +3468,12 @@
       if (getMissionComponentNos().length === 0) {
         await getMissionComponentIds(headers);
       }
-      const [dailyMissionStatus, rouletteStatus, dailyShopStatus, majakShopStatus, surveyStatus, totalFlake, monthlyFlake, monthlyNetFlake] = await Promise.all([
+      const [dailyMissionStatus, rouletteStatus, dailyShopStatus, majakShopStatus, playEventStatus, surveyStatus, totalFlake, monthlyFlake, monthlyNetFlake] = await Promise.all([
         checkDailyMissionStatus(headers),
         checkRouletteStatus(headers),
         checkDailyShopStatus(headers),
         checkMajakShopStatus(headers),
+        checkPlayEvent(headers),
         checkSurveyStatus(headers),
         getTotalFlakeBalance(headers),
         getMonthlyFlakeTotal(headers),
@@ -3300,6 +3484,7 @@
         roulette: rouletteStatus,
         dailyShop: dailyShopStatus,
         majakShop: majakShopStatus,
+        playEvent: playEventStatus,
         survey: surveyStatus,
         totalFlake,
         monthlyFlake,
@@ -3815,6 +4000,10 @@
         endRecheck();
       }
       saveMonthlyAttendanceRecord(monthlyAttendanceContext, beforeSnapshot, afterSnapshot, diff);
+      const endPlayEvent = timing.start("마무리", CONFIG.playEvent.name);
+      const playEventResult = await collectPlayEventRewards(headers);
+      endPlayEvent();
+      if (playEventResult.attempted) changedAfterSnapshot = true;
       const endPreRegistration = timing.start("마무리", "사전등록");
       const preRegistrationResult = await runPreRegistrations(headers);
       endPreRegistration();
@@ -3829,7 +4018,7 @@
         preRegistrationResult
       });
       const dailyAccumulatedFlake = state.earnings.dailyAccumulated || 0;
-      let totalEarnings = (state.earnings.roulette || 0) + (state.earnings.rouletteExtra || 0) + (state.earnings.dailyShop || 0) + (state.earnings.majak || 0) + (state.earnings.dailyMissions || 0) + (state.earnings.visitMissions || 0) + (state.earnings.contentMissions || 0) + (state.earnings.weeklyMissions || 0) + (state.earnings.bannerMissions || 0) + (state.earnings.attendanceMissions || 0) + (state.earnings.surveyMissions || 0) + (state.earnings.prizeEntry || 0) + (dailyAccumulatedFlake || 0);
+      let totalEarnings = (state.earnings.roulette || 0) + (state.earnings.rouletteExtra || 0) + (state.earnings.dailyShop || 0) + (state.earnings.majak || 0) + (state.earnings.dailyMissions || 0) + (state.earnings.visitMissions || 0) + (state.earnings.contentMissions || 0) + (state.earnings.weeklyMissions || 0) + (state.earnings.bannerMissions || 0) + (state.earnings.attendanceMissions || 0) + (state.earnings.surveyMissions || 0) + (state.earnings.prizeEntry || 0) + (state.earnings.playEvent || 0) + (dailyAccumulatedFlake || 0);
       if (isNaN(totalEarnings)) {
         log("⚠️ 수익 계산 오류 발생 - 일부 값이 유효하지 않음", "warning");
         totalEarnings = 0;
@@ -3856,6 +4045,9 @@
       log(`  💝 데일리 보상: ${state.earnings.dailyShop} FLAKE`, state.earnings.dailyShop > 0 ? "success" : "info");
       log(`  🎁 데일리 누적 보상: ${dailyAccumulatedFlake} FLAKE`, dailyAccumulatedFlake > 0 ? "success" : "info");
       log(`  🀄 마작 리워드: ${state.earnings.majak} FLAKE`, state.earnings.majak > 0 ? "success" : "info");
+      if (playEventResult.attempted) {
+        log(`  🎮 ${CONFIG.playEvent.name}: ${state.earnings.playEvent || 0} FLAKE`, state.earnings.playEvent > 0 ? "success" : "info");
+      }
       log("───────────────────────────────────────", "info");
       log(`  📊 총 순수익: ${profitSign}${totalEarnings} FLAKE`, totalEarnings >= 0 ? "success" : "warning");
       log("═══════════════════════════════════════", "info");
@@ -4891,6 +5083,10 @@
                     <div class="stove-status-item">
                         <span class="stove-status-label">마작 리워드</span>
                         <span class="stove-status-value" id="stove-status-majak">-</span>
+                    </div>
+                    <div class="stove-status-item">
+                        <span class="stove-status-label">${CONFIG.playEvent.name}</span>
+                        <span class="stove-status-value" id="stove-status-play-event">-</span>
                     </div>
                 </div>
                 <div class="stove-status-group">

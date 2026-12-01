@@ -1,6 +1,6 @@
 export const CONFIG = {
-    version: '3.1.3',
-    lastUpdated: '2026-11-21',
+    version: '3.2.0',
+    lastUpdated: '2026-12-01',
     debug: false,
     maintenanceMode: {
         enabled: false,

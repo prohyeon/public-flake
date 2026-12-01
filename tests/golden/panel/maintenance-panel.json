@@ -251,7 +251,7 @@
     "        </style>",
     "        <div class=\"stove-panel-header\">",
     "            <span class=\"stove-panel-title\">STOVE 퀘스트 자동화</span>",
-    "            <span class=\"stove-panel-version\">v3.1.3 · 2026-11-21</span>",
+    "            <span class=\"stove-panel-version\">v3.2.0 · 2026-12-01</span>",
     "        </div>",
     "        <div id=\"stove-maintenance-notice\" class=\"stove-maintenance-notice\" style=\"display: block;\">",
     "            <div class=\"stove-maintenance-title\">점검 중</div>",
